@@ -1,0 +1,4 @@
+// 顶层构建文件：Android Gradle Plugin 版本在此集中声明
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}

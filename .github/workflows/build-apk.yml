@@ -17,14 +17,28 @@ jobs:
       - name: 生成源文件
         run: python3 tools/gen_sources.py
 
+      - name: 补充 Gradle 配置
+        run: |
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
       - name: 设置 JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: 设置 Android SDK
-        uses: android-actions/setup-android@v3
+      # ubuntu-latest 已预装 Android SDK，直接定位即可，避免联网安装步骤失败
+      - name: 定位 Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          echo "SDK found at: $ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" || true
 
       - name: 安装 Gradle 8.7 并生成 Wrapper
         uses: gradle/actions/setup-gradle@v3
